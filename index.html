@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>پرسشنامه نیازهای اساسی گلاسر — گزارش فوری</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{background:#f0faf6;direction:rtl;margin:0;padding:18px;font-family:Vazirmatn,Tahoma,Arial,sans-serif;color:#111}
+  .wrap{max-width:1100px;margin:12px auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,0.06)}
+  h1{text-align:center;color:#0b67b2;margin:6px 0 12px}
+  .question{padding:12px;border-bottom:1px solid #f0f0f0}
+  .qtext{font-weight:600;margin-bottom:6px}
+  .options label{margin-left:12px;font-weight:500;display:inline-block}
+  button{background:#0b67b2;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+  .result{margin-top:18px;padding:14px;border-radius:10px;background:#f0fff6;border:1px solid #e6f6ea}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{padding:8px;border:1px solid #e9f7ef;text-align:center}
+  th{background:#eefaf4;font-weight:700}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .chart-wrap{background:#fff;border-radius:8px;padding:8px;height:320px}
+  canvas{width:100%;height:100%}
+  .hide{display:none}
+  input[type="radio"] {transform: scale(1.3);margin: 4px;vertical-align: middle;}
+  .personal{background:#f9f9f9;padding:10px;border-radius:8px;margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .personal label{font-weight:600}
+  .shareBtns{background:#fcf7d1;padding:8px;border-radius:8px;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>پرسشنامه نیازهای اساسی گلاسر</h1>
+  <p style="text-align:center;color:#777;font-size:13px">طراحی: سمیه آزاد</p>
+
+  <p  style="text-align:center;color:#444 ; background-color:#fef6fb "  >
+    پنج نیاز اساسی (بقا، عشق و تعلق، آزادی، قدرت و تفریح) زیربنای همه رفتارهای انسان هستند. 
+    شناخت آن‌ها به شما کمک می‌کند تعادل بیشتری در زندگی داشته باشید
+</p>
+ <p style="text-align:center;color:#555  ;   background-color:#e4fcef ">
+    لطفاً عبارات زیر را به دقت بخوانید و میزان وجود هر نیاز را از 
+    <strong>بسیار کم (۱)</strong> تا <strong>بسیار زیاد (۵)</strong> درجه‌بندی کنید.
+  </p>
+
+
+  <!-- لینک‌های بالا و دکمه اشتراک -->
+  <div class="shareBtns">
+    برای حمایت از من عضو شبکه‌های اجتماعی من شوید:
+    <br>
+    <a href="https://instagram.com/drsomayeazad" target="_blank">اینستاگرام</a> |
+    <a href="https://t.me/donyayematloob1" target="_blank">تلگرام</a> |
+    <a href="https://eitaa.com/donyayematloob" target="_blank">ایتا</a> |
+    <a href="https://wa.me/989335556292" target="_blank">واتساپ</a> |
+    <a href="#" id="shareTop" onclick="shareLink(event)">📤 اشتراک‌گذاری پرسشنامه</a>
+  </div>
+
+  <form id="surveyForm">
+       <div style="text-align:center;  background-color:#d2fae5;class="personal">
+      <label>نام: <input type="text" id="name" name="name"></label>
+      <label>سن: <input type="number" id="age" name="age" style="width:80px" min="5" max="120"></label>
+      <label>جنسیت:
+        <select id="gender" name="gender">
+          <option value="">-- انتخاب --</option>
+          <option value="زن">زن</option>
+          <option value="مرد">مرد</option>
+        </select>
+      </label>
+      <label>تحصیلات: <input type="text" id="edu" name="edu"></label>
+      <div style="width:100%;text-align:center;color:#777;font-size:12px;margin-top:6px">تکمیل این بخش اختیاری است.</div>
+    </div>
+
+    <h3>سؤالات</h3>
+    <div id="questions" class="questions"></div>
+
+    <div style="margin-top:14px;text-align:center">
+      <button type="submit">ارسال و مشاهده نتیجه</button>
+      <button id="resetBtn" type="button">پاک‌سازی فرم</button>
+      <div id="status" style="color:#d32f2f;font-weight:600;margin-top:8px"></div>
+    </div>
+  </form>
+
+  <div id="resultArea" class="result hide">
+    <h2 style="color:#0b67b2">نتایج شما</h2>
+    <div id="personalInfo"></div>
+    <div id="scoresTable"></div>
+
+    <div class="charts">
+      <div class="chart-wrap"><canvas id="chartNeeds"></canvas></div>
+      <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+    </div>
+
+    <h3>توضیحات هر نیاز</h3>
+    <div id="needsDesc"></div>
+
+    <div style="margin-top:14px;text-align:center">
+      <button id="downloadPdfBtn">دانلود PDF گزارش</button>
+      <button id="downloadXlsBtn">دانلود اکسل (XLSX)</button>
+    </div>
+
+    <div style="margin-top:18px;text-align:center">
+      <p>👏 تبریک! یک گام مهم برداشتید — برای یادگیری بیشتر من را دنبال کنید:</p>
+      <p>
+        <a href="https://instagram.com/drsomayeazad" target="_blank">اینستاگرام</a> |
+        <a href="https://t.me/donyayematloob1" target="_blank">تلگرام</a> |
+        <a href="https://eitaa.com/donyayematloob" target="_blank">ایتا</a> |
+        <a href="https://wa.me/989335556292" target="_blank">واتساپ</a> |
+        <a href="#" id="shareBottom" onclick="shareLink(event)">📤 اشتراک‌گذاری پرسشنامه</a>
+      </p>
+      <div id="qrcode" style="display:inline-block;margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- کتابخانه‌ها -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+/* -------------------------------------------
+   تنظیمات اولیه و سؤالات
+-------------------------------------------- */
+const SHARE_URL = "https://github.com/somayeazad121/needs.git/";
+const CONTACT_PHONE = "09335556292";
+const CONTACT_EMAIL = "drsomayeazad@gmail.com";
+
+let barChart = null, pieChart = null;
+const questions = [
+  // بقا (1-7)
+  "مسائلی مثل پس‌انداز، مخارج زندگی، مسکن، آینده شغلی و... تا چه اندازه ذهن شما را مشغول می‌دارد؟",
+  "تا چه اندازه به سلامت جسمانی، بهداشت و احتمال ابتلا به بیماری فکر می‌کنید؟",
+  "شدت میل جنسی خود را چگونه ارزیابی می‌کنید؟",
+  "در کارهای مخاطره‌آمیز تا چه اندازه محتاط هستید؟",
+  "از شروع راه‌های ناشناخته تا چه اندازه اجتناب می‌کنید؟",
+  "از نظر دیگران تا چه اندازه وقت‌شناس و دقیق هستید؟",
+  "تا چه اندازه امنیت شغلی و درآمد ثابت مهم است؟",
+  // عشق و تعلق (8-14)
+  "احساس می‌کنید به چه میزان عشق و صمیمیت نیاز دارید؟",
+  "تا چه اندازه رفاه دیگران برایتان مهم است؟",
+  "چه مقدار نیاز دارید که دیگران شما را بپذیرند؟",
+  "چه مقدار نیاز دارید که دیگران به شما محبت کنند و شما متقابلاً محبت کنید؟",
+  "چه اندازه دوست دارید در مراسم و فعالیت‌های گروهی شرکت کنید؟",
+  "از نظر دیگران تا چه اندازه گرم و صمیمی هستید؟",
+  "داشتن روابط خوب با اطرافیان تا چه اندازه برایتان مهم است؟",
+  // آزادی (15-21)
+  "تا چه میزان نیاز دارید که کارهایتان را خودتان انتخاب کنید؟",
+  "تا چه میزان اعتقاد دارید کسی نباید بگوید چگونه زندگی کنید؟",
+  "تا چه میزان تمایل دارید بدون دخالت اطرافیان عمل کنید؟",
+  "تا چه میزان اصرار دارید در تصمیم‌گیری‌ها استقلال رأی داشته باشید؟",
+  "تا چه اندازه نیاز دارید زمان‌هایی برای خود داشته باشید؟",
+  "تا چه اندازه تمایل دارید سفر کنید؟",
+  "تا چه میزان به دنبال تغییر و چیزهای نو هستید؟",
+  // قدرت (22-28)
+  "تا چه اندازه تلاش می‌کنید توانمند شناخته شوید؟",
+  "تا چه اندازه دوست دارید به دیگران دستور بدهید؟",
+  "تا چه اندازه اهل رقابت هستید؟",
+  "تا چه اندازه دوست دارید دیگران از شما پیروی کنند؟",
+  "تا چه میزان تلاش می‌کنید ایده خود را ثابت کنید؟",
+  "تا چه اندازه دغدغه رشد و پیشرفت دارید؟",
+  "تا چه اندازه وقت صرف یادگیری می‌کنید؟",
+  // تفریح (29-35)
+  "چقدر به شوخی و لطیفه‌گویی علاقه‌مندید؟",
+  "تا چه میزان به سرگرمی‌های خود نیاز دارید؟",
+  "شوخ‌طبعی خود را چگونه ارزیابی می‌کنید؟",
+  "تا چه میزان نیاز دارید سرگرمی‌های غیررسمی داشته باشید؟",
+  "تا چه اندازه به دنبال موقعیت‌های شادی‌بخش هستید؟",
+  "خندیدن تا چه میزان برای شما مهم است؟",
+  "تفریح و بازی تا چه اندازه جزو زندگی است؟"
+];
+
+const categories = {
+  "بقا": [1,2,3,4,5,6,7],
+  "عشق و تعلق": [8,9,10,11,12,13,14],
+  "آزادی": [15,16,17,18,19,20,21],
+  "قدرت": [22,23,24,25,26,27,28],
+  "تفریح": [29,30,31,32,33,34,35]
+};
+
+const optionLabels = ["۱ بسیار کم","۲ کم","۳ متوسط","۴ زیاد","۵ بسیار زیاد"];
+const optionValues = [1,2,3,4,5];
+
+/* نمایش سوالات */
+const qContainer = document.getElementById('questions');
+questions.forEach((text,i)=>{
+  const div = document.createElement('div');
+  div.className = 'question';
+  let html = `<div class="qtext">سوال ${i+1}:</div><div>${text}</div><div class="options">`;
+  optionLabels.forEach((lab,j)=>{
+    html += `<label><input type="radio" name="q${i+1}" value="${optionValues[j]}"> ${lab}</label>`;
+  });
+  html += `</div>`;
+  div.innerHTML = html;
+  qContainer.appendChild(div);
+});
+
+/* توضیح نیازها */
+const needsDesc = {
+  "بقا":"احتیاط، امنیت، سلامت و نیازهای مالی.",
+  "عشق و تعلق":"صمیمیت، محبت، دوستی و تعلق خاطر.",
+  "آزادی":"استقلال، انتخاب آزاد، خلاقیت و سفر.",
+  "قدرت":"پیشرفت، رقابت، اعتمادبه‌نفس و نفوذ.",
+  "تفریح":"خنده، شادی، بازی، سرگرمی و تنوع."
+};
+
+/* تابع اشتراک گذاری (یکبار در سطح جهانی) */
+function shareLink(e){
+  e && e.preventDefault();
+  const title = "پرسشنامه نیازهای اساسی";
+  const text = "پرسشنامه نیازهای اساسی گلاسر — لطفاً تکمیل کنید:";
+  const url = SHARE_URL;
+  if(navigator.share){
+    navigator.share({title, text, url}).catch(()=>{ /* ignore */ });
+  } else {
+    navigator.clipboard.writeText(url).then(()=>{ alert("لینک پرسشنامه کپی شد ✅"); }).catch(()=>{ alert("لینک: " + url); });
+  }
+}
+
+/* QR */
+new QRCode(document.getElementById("qrcode"),{text:SHARE_URL,width:128,height:128});
+
+/* پردازش فرم */
+document.getElementById('surveyForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  document.getElementById('status').textContent = "";
+
+  // اعتبارسنجی کامل بودن سوالات
+  for(let i=1;i<=35;i++){
+    if(!document.querySelector(`input[name="q${i}"]:checked`)){
+      document.getElementById('status').textContent = `لطفاً همه سؤالات را پاسخ دهید (سؤال ${i})`;
+      return;
+    }
+  }
+
+  // خواندن پاسخ‌ها
+  const data = {};
+  for(let i=1;i<=35;i++){ data["q"+i] = parseInt(document.querySelector(`input[name="q${i}"]:checked`).value,10); }
+
+  // محاسبه میانگین و درصد
+  const scores = {};
+  for(const [need, arr] of Object.entries(categories)){
+    let sum = 0;
+    arr.forEach(q => sum += data["q"+q]);
+    const mean = parseFloat((sum / arr.length).toFixed(2));
+    const pct  = Math.round((mean / 5) * 100);
+    scores[need] = { mean, pct };
+  }
+
+  // اطلاعات شخصی (با اطمینان از خواندن id/name)
+  const name = (document.getElementById('name')?.value || "").trim();
+  const age  = (document.getElementById('age')?.value || "").trim();
+  const gender = (document.getElementById('gender')?.value || "").trim();
+  const edu = (document.getElementById('edu')?.value || "").trim();
+
+  // ذخیره خلاصه شخصی برای استفاده در فایل‌ها
+  const personalObj = { name: name || "-", age: age || "-", gender: gender || "-", education: edu || "-" };
+
+  // نمایش اطلاعات شخصی در صفحه نتیجه
+  let pHtml = `<p><strong>
+               نام: ${personalObj.name} — سن: ${personalObj.age} — جنسیت: ${personalObj.gender} — تحصیلات: ${personalObj.education}</p> </strong>`;
+
+  document.getElementById('personalInfo').innerHTML = pHtml;
+
+  // جدول نتیجه
+  let html = `<table><tr><th>نیاز</th><th>میانگین (۱-۵)</th><th>درصد</th></tr>`;
+  for(const [need,v] of Object.entries(scores)){
+    html += `<tr><td>${need}</td><td>${v.mean}</td><td>${v.pct}%</td></tr>`;
+  }
+  html += `</table>`;
+  document.getElementById('scoresTable').innerHTML = html;
+
+  // توضیحات نیازها
+  let descHtml = "";
+  for(const [need,v] of Object.entries(scores)){
+    descHtml += `<div style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:8px">
+                  <strong>${need} — میانگین ${v.mean} (${v.pct}%)</strong><br>${needsDesc[need]}
+                 </div>`;
+  }
+  document.getElementById('needsDesc').innerHTML = descHtml;
+
+  // نمایش بخش نتیجه (لازم برای رندر html2canvas)
+  document.getElementById('resultArea').classList.remove('hide');
+
+  // داده‌ها برای نمودار
+  const labels = Object.keys(scores);
+  const meanData = Object.values(scores).map(s=>s.mean);
+  const pctData = Object.values(scores).map(s=>s.pct);
+
+  // پاکسازی چارت قبلی
+  try{ if(barChart) barChart.destroy(); } catch(e){}
+  try{ if(pieChart) pieChart.destroy(); } catch(e){}
+
+  // ساخت نمودار میله‌ای
+  barChart = new Chart(document.getElementById('chartNeeds').getContext('2d'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: "میانگین", data: meanData, backgroundColor: ['#0b67b2','#2e7d32','#ff8a00','#7b1fa2','#f9a825'] }] },
+    options: { responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true, max:5, ticks:{ stepSize:1 } } }, plugins:{ legend:{ display:false } } }
+  });
+
+  // ساخت نمودار دایره‌ای
+  pieChart = new Chart(document.getElementById('chartPie').getContext('2d'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: pctData, backgroundColor: ['#0b67b2','#2e7d32','#ff8a00','#7b1fa2','#f9a825'] }] },
+    options: { responsive:true, maintainAspectRatio:false }
+  });
+
+  // ذخیره کامل گزارش برای استفاده در دانلودها
+  window._lastReport = {
+    scores,
+    personal: personalObj,
+    contact: { phone: CONTACT_PHONE, email: CONTACT_EMAIL },
+    shareUrl: SHARE_URL
+  };
+
+  // اسکرول به نتایج (کاربر پسند)
+  setTimeout(()=>{ document.getElementById('resultArea').scrollIntoView({behavior:'smooth'}); }, 120);
+});
+
+/* ---------- PDF: شامل اطلاعات و تصویر نتیجه ---------- */
+document.getElementById('downloadPdfBtn').addEventListener('click', async function(){
+  if(!window._lastReport){ alert("ابتدا پرسشنامه را تکمیل و روی ارسال بزنید."); return; }
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p','mm','a4');
+  
+  // مطمئن شو که بخش نتیجه قابل دیدن است
+  document.getElementById('resultArea').classList.remove('hide');
+
+  // گرفتن عکس از بخش نتایج (جدول + نمودارها)
+  try {
+    const el = document.getElementById('resultArea');
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+    const imgData = canvas.toDataURL('image/png');
+
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const imgW = pageW - 20;
+    const imgH = (canvas.height * imgW) / canvas.width;
+
+    let posY = 60;
+    if(imgH <= pageH - posY - 10){
+      pdf.addImage(imgData, 'PNG', 10, posY, imgW, imgH);
+    } else {
+      // اگر طول زیاد بود، چند صفحه اضافه کن
+      let heightLeft = imgH;
+      let offset = 0;
+      while(heightLeft > 0){
+        pdf.addImage(imgData, 'PNG', 10,10 , imgW, imgH);
+        heightLeft -= pageH;
+        offset += pageH;
+        if(heightLeft > 0) pdf.addPage();
+      }
+    }
+    pdf.save(`needs-report_${Date.now()}.pdf`);
+  } catch(err){
+    console.error(err);
+    alert("خطا در ساخت PDF. (کنسول را بررسی کنید)");
+  }
+});
+
+
+
+/* ---------- Excel: اطلاعات + نتایج ---------- */
+document.getElementById('downloadXlsBtn').addEventListener('click', function(){
+  if(!window._lastReport){ alert("ابتدا پرسشنامه را تکمیل و روی ارسال بزنید."); return; }
+  const wb = XLSX.utils.book_new();
+
+  // شیت اطلاعات
+  const p = window._lastReport.personal;
+  const info = [
+    ["اطلاعات شخصی", ""],
+    ["نام", p.name],
+    ["سن", p.age],
+    ["جنسیت", p.gender],
+    ["تحصیلات", p.education],
+    [],
+    ["اطلاعات تماس", ""],
+    ["تلفن", window._lastReport.contact.phone],
+    ["ایمیل", window._lastReport.contact.email],
+    ["لینک اشتراک", window._lastReport.shareUrl]
+  ];
+  const wsInfo = XLSX.utils.aoa_to_sheet(info);
+  XLSX.utils.book_append_sheet(wb, wsInfo, "اطلاعات");
+
+  // شیت نتایج
+  const rows = [["نیاز","میانگین (1-5)","درصد"]];
+  for(const [need,v] of Object.entries(window._lastReport.scores)){
+    rows.push([need, v.mean, v.pct + "%"]);
+  }
+  const wsResults = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, wsResults, "نتایج");
+
+  XLSX.writeFile(wb, `needs-report_${Date.now()}.xlsx`);
+});
+
+/* بازنشانی فرم */
+document.getElementById('resetBtn').addEventListener('click', function(){
+  if(confirm("می‌خواهید فرم پاک شود؟")){
+    document.getElementById('surveyForm').reset();
+    document.getElementById('resultArea').classList.add('hide');
+    window._lastReport = null;
+    try{ barChart.destroy(); pieChart.destroy(); }catch(e){}
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+
+/* لینک اشتراک بالا و پایین را وصل کن (در صورت نیاز) */
+document.getElementById('shareTop').addEventListener('click', shareLink);
+document.getElementById('shareBottom').addEventListener('click', shareLink);
+
+/* جلوگیری از راست‌کلیک یا کلیدهای توسعه‌دهنده (اختیاری) */
+// document.addEventListener('contextmenu', e=>e.preventDefault());
+
+</script>
+</body>
+</html>
